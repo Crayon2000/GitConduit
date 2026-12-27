@@ -21,6 +21,11 @@ func (g *GogsApp) GetIssues(repo Repository) ([]Issue, error) {
 }
 
 func (g *GogsApp) CreateRepo(endpoint ApiEndpoint, owner string, source Repository) (Repository, error) {
+	// The Gogs v1 API measures the description limit in Unicode code points.
+	const maxDescriptionRunes = 255
+	if description := []rune(source.Description); len(description) > maxDescriptionRunes {
+		source.Description = string(description[:maxDescriptionRunes])
+	}
 	return CreateRepo(g.config, endpoint, owner, source)
 }
 
